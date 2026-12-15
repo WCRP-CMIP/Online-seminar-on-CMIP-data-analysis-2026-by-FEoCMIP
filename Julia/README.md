@@ -7,18 +7,7 @@
 
 #### **Setup and Execution**
 
-**Option 1: Run in Binder**
-Click the badge below to open the notebook in Binder. 
-
-[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/TimMauch/Julia-CMIP/main?urlpath=%2Fdoc%2Ftree%2Fclimate_stripes.ipynb)
-
-Important: After running the speed comparison, please restart the binder kernel, becuase otherwise the meomery of your session will be exhausted!
-
-*Note: To keep your changes, save your own copy via **File → Save a copy in Drive**. The setup cell has to be run again in every new Colab session.*
-
----
-
-**Option 2: Run Locally (VS Code)**
+**Run Locally (VS Code)**
 To run the code on your local machine, follow these steps:
 
 1. **Install Prerequisites**
