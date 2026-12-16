@@ -14,7 +14,7 @@
     },
     {
       "filename": "tas_Amon_ACCESS-CM2_ssp585_r1i1p1f1_gn_201501-210012.nc",
-      "url": "https://raw.githubusercontent.com/egalytska/Fresh_eyes/040b9c7962355b1f8fa1312b7af867b458102b85/tas_Amon_ACCESS-CM2_ssp585_r1i1p1f1_gn_201501-210012.nc",
+      "url": "https://raw.githubusercontent.com/WCRP-CMIP/Online-seminar-on-CMIP-data-analysis-2026-by-FEoCMIP/040b9c7962355b1f8fa1312b7af867b458102b85/tas_Amon_ACCESS-CM2_ssp585_r1i1p1f1_gn_201501-210012.nc",
       "sha256": "8f0d0cee4c370c0c30acc31ef6bf03a2592ee3dfd827a13e37716cd7484909b1",
       "hash_provenance": "SHA-256 measured from the user-downloaded source file on 2026-11-09; an independent publisher checksum was not supplied."
     }
