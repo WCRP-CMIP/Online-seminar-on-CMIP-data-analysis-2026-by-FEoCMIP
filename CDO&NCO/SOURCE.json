@@ -1,12 +1,14 @@
 {
   "author": "Yiwen Li",
   "companion_repository": "https://github.com/YiwenLiEven/Fresh-Eyes-CDO-NCO-Workshop",
-  "annual_lesson_source_commit": "db8212ef0e4e5483b0c47d392a8191a149e7fdc7",
   "prepared_date": "2026-11-10",
   "adaptations": [
     "Portable nested directory README/environment and terminal guide",
     "Mixed CDO/NCO seven-command exercise",
-    "Replaced obsolete Mac-only error hint; processing commands unchanged"
+    "Replaced obsolete Mac-only startup hint",
+    "2026-12-16: area-weighted Arctic means in the notebooks, Python reference and terminal guides. Linked the companion Binder notebooks."
   ],
-  "data_manifest": "data/manifest.json"
+  "data_manifest": "data/manifest.json",
+  "original_annual_lesson_source_commit": "db8212ef0e4e5483b0c47d392a8191a149e7fdc7",
+  "binder_revision": "e27fc57ecfe6a586d4a6f3cbdf1582c6a94509f2"
 }
