@@ -65,7 +65,7 @@ Both files use member `r1i1p1f1`, grid `gn`, and temperatures in Kelvin.
 Use the same downloads supplied for the seminar, or obtain them from the source links below. Create a `data` folder and save or rename the files to the two short names in the table. These are approximately 225 MB in total, so allow download time before the exercise.
 
 - [Historical file](https://nc.uni-bremen.de/index.php/s/jRtQpitqdTD5fEc/download)
-- [SSP5-8.5 file](https://raw.githubusercontent.com/egalytska/Fresh_eyes/040b9c7962355b1f8fa1312b7af867b458102b85/tas_Amon_ACCESS-CM2_ssp585_r1i1p1f1_gn_201501-210012.nc)
+- [SSP5-8.5 file](https://raw.githubusercontent.com/WCRP-CMIP/Online-seminar-on-CMIP-data-analysis-2026-by-FEoCMIP/040b9c7962355b1f8fa1312b7af867b458102b85/tas_Amon_ACCESS-CM2_ssp585_r1i1p1f1_gn_201501-210012.nc)
 
 The original source filenames begin with `tas_Amon_ACCESS-CM2_`. Keep those original downloads, and use copies named `historical.nc` and `ssp585.nc` for the exercise. On another computer, use actual NetCDF files rather than the presenter's local data links.
 
@@ -75,13 +75,13 @@ Create a new output directory once:
 mkdir mixed
 ```
 
-The scientific choices remain the same as the Binder short lesson:
+Use the same settings as the area-weighted short notebook in this directory.
 
 | Choice | Value |
 |---|---|
 | Analysis period | January 1979–December 2024, 552 months |
 | Region | Latitude centres 65–90°N, all longitudes |
-| Spatial average | Equal weight for each selected grid point |
+| Spatial average | Weight each grid cell by its area |
 | Annual average | Equal weight for each of the twelve monthly samples |
 | Reference period | 1981–2010, 30 annual means |
 | Final result | 46 annual Arctic temperature anomalies |
@@ -123,10 +123,10 @@ Expected: **3840** grid points, from 20 latitude rows and 192 longitude columns.
 ## 3. Average the Arctic grid points
 
 ```bash
-cdo fldmean,weights=false mixed/arctic.nc mixed/arctic_monthly.nc
+cdo fldmean,weights=true mixed/arctic.nc mixed/arctic_monthly.nc
 ```
 
-`weights=false` gives every grid point the same weight. This reproduces the seminar definition; it is not an area-weighted average.
+`weights=true` tells CDO to weight grid cells by their area. On the ACCESS-CM2 grid, cells near the pole contribute less than cells near 65°N.
 
 Inspect:
 
@@ -138,9 +138,9 @@ Expected first three values, still in K:
 
 | Month | Arctic temperature |
 |---|---:|
-| January 1979 | 242.360191 |
-| February 1979 | 241.876544 |
-| March 1979 | 246.589079 |
+| January 1979 | 243.737986 |
+| February 1979 | 242.579168 |
+| March 1979 | 248.325037 |
 
 ## 4. Average each complete year
 
@@ -172,7 +172,7 @@ Inspect:
 cdo output mixed/reference.nc
 ```
 
-Expected: approximately **257.242 K**. The full value is 257.241615876445 K, equivalent to −15.908384123555 °C.
+Expected: approximately **259.240 K**. The full value is 259.239658615229 K, equivalent to −13.910341384773 °C.
 
 ## 6. Subtract the reference temperature
 
@@ -190,11 +190,11 @@ cdo outputtab,date,value -seltimestep,1/5 mixed/annual_anomaly.nc
 
 | Year | Annual anomaly, °C |
 |---|---:|
-| 1979 | 0.298596 |
-| 1980 | −0.955143 |
-| 1981 | −0.489441 |
-| 1982 | −0.067479 |
-| 1983 | −0.802696 |
+| 1979 | 0.032328 |
+| 1980 | −0.623772 |
+| 1981 | −0.699469 |
+| 1982 | −0.242791 |
+| 1983 | −1.076467 |
 
 The values are already temperature differences. The next command updates their description.
 
@@ -237,9 +237,9 @@ cdo output mixed/difference.nc
 
 All 46 values should be close to zero. The validated run gives differences of approximately 10⁻¹³ °C, from floating-point rounding. These two verification commands follow the seven processing steps.
 
-The local validation on 10 November 2026 used the real ACCESS-CM2 inputs and CDO 2.5.0 / NCO 5.3.9. All seven commands completed. The final 46 anomalies differed from the independent Python reference by at most **1.02 × 10⁻¹³ °C**. Their 1981–2010 mean was within **2.4 × 10⁻¹⁴ °C** of zero. Small round-off differences across software versions are expected.
+The local validation on 16 December 2026 used the real ACCESS-CM2 inputs and CDO 2.5.0 / NCO 5.3.9. All seven commands completed. The final 46 anomalies differed from the independent Python reference by at most **9.19 × 10⁻⁶ °C**. Their 1981–2010 mean was within **3 × 10⁻¹⁵ °C** of zero. The two approaches to estimating grid-cell area account for the small difference from the Python result.
 
-This comparison concerns the final annual anomalies. The intermediate annual temperature and reference files in this mixed workflow remain in K. The original seminar files store them in °C. The short exercise does not create monthly anomaly fields or the duration-weighted anomaly map.
+This comparison concerns the final annual anomalies. The intermediate annual temperature and reference files in this mixed workflow remain in K. The short notebook stores them in °C. The short exercise does not create monthly anomaly fields or the duration-weighted anomaly map.
 
 ## Small-group exercises
 
@@ -247,9 +247,9 @@ This comparison concerns the final annual anomalies. The intermediate annual tem
 2. **Find the savings:** identify which three operations `ncrcat` combines, and which two operations `ncra` combines. Explain why Kelvin-to-Celsius conversion cancels in the anomaly calculation.
 3. **Change the region:** use 70°N instead of 65°N in a new output folder. Keep the same dates and weights. Predict whether the values should match the original result; they should not be expected to match because the region changed.
 4. **Change the reference:** use 1991–2020. Recompute the reference and subtraction with new output filenames. Explain why all years shift by the same constant, while year-to-year differences stay the same.
-5. **Discuss weights:** what would change if `weights=false` were removed? The CDO default uses grid-area weights where available. That is a different scientific definition, so it should not be used when claiming this exact comparison.
+5. **Discuss weights** — Repeat step 3 with `weights=false` in a separate output file. Which latitudes gain influence when every grid point receives equal weight?
 
-Suggested hands-on allocation: 5 minutes installation/checks, 15 minutes the seven steps, 5–10 minutes discussion or one extension. Operating-system installation or downloads may need more time. Binder remains available if a participant's installation is still running.
+Suggested hands-on allocation: 5 minutes installation/checks, 15 minutes the seven steps, 5–10 minutes discussion or one extension. Operating-system installation or downloads may need more time. The [Binder links in the README](../README.md#start-here) open the area-weighted notebooks.
 
 ## Installation and command references
 

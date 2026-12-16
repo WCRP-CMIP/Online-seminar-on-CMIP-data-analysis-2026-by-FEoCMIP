@@ -32,8 +32,8 @@ cdo sinfo data/historical.nc
 cdo sinfo data/ssp585.nc
 ```
 
-Each route selects 1979–2024, averages latitude centres 65–90°N with equal
-grid-point weights and twelve months per year with equal weights, then subtracts
+Each route selects 1979–2024, averages grid cells with centres at 65–90°N by area,
+gives each month equal weight within its year, then subtracts
 the 1981–2010 mean. Expect 552 months and 46 annual values.
 
 ## CDO 01 · Select historical months
@@ -123,7 +123,7 @@ Expected: 3840 grid points.
 ## CDO 07 · Average the Arctic grid points
 
 ```bash
-cdo fldmean,weights=false cdo/arctic.nc cdo/arctic_monthly.nc
+cdo fldmean,weights=true cdo/arctic.nc cdo/arctic_monthly.nc
 ```
 
 Inspect:
@@ -132,7 +132,7 @@ Inspect:
 cdo outputtab,date,value -seltimestep,1/3 cdo/arctic_monthly.nc
 ```
 
-Expected: First three months: -30.789809, -31.273456, -26.560921 degC.
+Expected: First three months: -29.412014, -30.570832, -24.824963 degC.
 
 ## CDO 08 · Average each complete year
 
@@ -174,7 +174,7 @@ Inspect:
 cdo output cdo/reference.nc
 ```
 
-Expected: Reference temperature: approximately -15.9084 degC.
+Expected: Reference temperature: approximately -13.9103 degC.
 
 ## CDO 11 · Subtract the reference
 
@@ -188,7 +188,7 @@ Inspect:
 cdo outputtab,date,value -seltimestep,1/5 cdo/annual_anomaly.nc
 ```
 
-Expected: First five anomalies: 0.298596, -0.955143, -0.489441, -0.067479, -0.802696 degC.
+Expected: First five anomalies: 0.032328, -0.623772, -0.699469, -0.242791, -1.076467 degC.
 
 ## NCO 01 · Select historical months
 
@@ -232,10 +232,12 @@ ncks -m -C -v tas nco/merged.nc
 
 Expected: time = UNLIMITED (552 currently).
 
-## NCO 04 · Convert Kelvin to Celsius
+## NCO 04 · Convert Kelvin to Celsius and calculate spatial weights
+
+On this equally spaced latitude–longitude grid, cell areas are proportional to the cosine of latitude. Convert degrees to radians before applying `cos`. For other grid types, use the actual cell areas.
 
 ```bash
-ncap2 -s 'tas=double(tas)-273.15;tas@units="degC";' nco/merged.nc nco/celsius.nc
+ncap2 -s 'tas=double(tas)-273.15;tas@units="degC";wlat[lat]=cos(lat*3.141592653589793/180.0);' nco/merged.nc nco/celsius.nc
 ```
 
 Inspect:
@@ -249,7 +251,7 @@ Expected: First month, first grid point: -19.812841796875 degC.
 ## NCO 05 · Calculate the monthly Arctic temperature
 
 ```bash
-ncwa -a lat,lon -d lat,65.0,90.0 nco/celsius.nc nco/arctic_monthly.nc
+ncwa -a lat,lon -d lat,65.0,90.0 -w wlat -v tas nco/celsius.nc nco/arctic_monthly.nc
 ```
 
 Inspect:
@@ -258,7 +260,7 @@ Inspect:
 ncks -H -C -v tas -d time,0,11 nco/arctic_monthly.nc
 ```
 
-Expected: First 12 Arctic monthly values; January approximately -30.789809 degC.
+Expected: First 12 Arctic monthly values; January approximately -29.412051 degC.
 
 ## NCO 06 · Calculate the annual Arctic temperature
 
@@ -286,7 +288,7 @@ Inspect:
 ncks -H -C -v tas nco/reference.nc
 ```
 
-Expected: tas = approximately -15.9083841235544 degC.
+Expected: tas = approximately -13.910389 degC.
 
 ## NCO 08 · Subtract the reference temperature
 
@@ -300,7 +302,7 @@ Inspect:
 ncks -H -C -v tas -d time,0,4 nco/annual_anomaly.nc
 ```
 
-Expected: First five anomalies: 0.298596, -0.955143, -0.489441, -0.067479, -0.802696 degC.
+Expected: First five anomalies: 0.032331, -0.623776, -0.699464, -0.242788, -1.076464 degC.
 
 ## NCO 09 · Label the annual anomaly
 
@@ -330,7 +332,7 @@ Press `q` to return to the prompt, then run:
 python ../scripts/compare_short_annual.py .
 ```
 
-Both routes should print `PASS`. Open `short_comparison.png` in an image viewer.
+Both routes should print `PASS`. CDO derives grid-cell areas from the cell corners. NCO and Python use cosine weights. Small numerical differences are expected (see [methods](UPDATED_DEMO.md)). Open `short_comparison.png` in an image viewer.
 The script reads `python/arctic_annual.nc`, `cdo/annual_anomaly.nc` and
 `nco/annual_anomaly.nc`, plots their annual curves and climate stripes, and writes
 `short_validation.json`. It also checks annual temperatures, the reference mean

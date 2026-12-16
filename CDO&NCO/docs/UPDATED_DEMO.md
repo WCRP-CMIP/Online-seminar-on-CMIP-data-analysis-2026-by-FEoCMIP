@@ -26,7 +26,7 @@ The scenario file extends to 2100, but that does not extend the teaching lesson.
 
 ## Averaging choices
 
-- Arctic latitude centres: 65–90°N; all longitudes; equal grid-point weights.
+- Arctic latitude centres: 65–90°N; all longitudes; grid-cell area weights.
 - Each annual mean averages twelve monthly samples equally.
 - The reference covers 1981–2010.
 - In the complete workflow only, the mean anomaly map uses month-duration
@@ -35,8 +35,19 @@ The scenario file extends to 2100, but that does not extend the teaching lesson.
 For complete years and fixed spatial weights, the annual mean of monthly
 anomalies equals annual temperature minus the mean of the thirty reference-year
 temperatures. This shortcut must be reconsidered for missing months, varying
-masks or changed weights. `fldmean,weights=false` intentionally reproduces the
-shared equal-gridpoint definition rather than the default area weighting.
+masks or changed weights.
+
+CDO uses `fldmean,weights=true` to weight each grid cell by area. On this regular
+grid with constant latitude and longitude spacing, the spherical area between
+latitude boundaries is proportional to the cosine of the cell-centre latitude.
+NCO and Python use these cosine weights, converting degrees to radians first.
+CDO computes areas from cell corners using spherical triangles, so small
+differences are expected. Use actual cell areas for irregular grids.
+
+The optional synthetic test uses 5° spacing in both directions. The original
+10° longitude spacing led to a 0.00056 °C difference in the reference temperature
+between the two geometric methods. The 5° grid keeps this test within the
+existing 0.0003 °C tolerance. The ACCESS-CM2 input grid is unchanged.
 
 ## Notebook and terminal syntax
 
@@ -56,11 +67,11 @@ single reference value is reused for each annual record; it is expected.
 
 ## Verification scope
 
-The source annual lesson and full workflows were previously executed on real
-ACCESS-CM2 inputs. Source annual comparison differences were about 6.4e-14°C
-(CDO) and 2.6e-13°C (NCO), with 46 annual values. These are numerical agreement
+The area-weighted short lesson and both full workflows were tested on real
+ACCESS-CM2 inputs. The largest differences in the 46 annual anomalies in the short
+lesson were 9.19e-6 °C (CDO) and 1.16e-13 °C (NCO). These are numerical agreement
 checks against the independent Python calculation, not an ESMValTool execution.
-The published companion annual lesson is pinned by the Binder link in README.
+The [Binder links](../README.md#start-here) open the area-weighted notebooks.
 
 The included checker runs actual notebook cells in IPython without a kernel
 socket. It reports that limitation in its JSON receipt. Synthetic mode is an
