@@ -11,7 +11,9 @@ def generate(output):
     for experiment,first,last in [('historical','1979-01-01','2014-12-01'),('ssp585','2015-01-01','2100-12-01')]:
         starts=pd.date_range(first,last,freq='MS'); ends=starts+pd.offsets.MonthBegin(1)
         time=starts+(ends-starts)/2
-        lat=np.arange(-87.5,90,5.);lon=np.arange(2.5,360,10.)
+        # Keep a small test grid. A 5-degree longitude step reduces the geometric
+        # difference between CDO spherical polygons and latitude-band areas.
+        lat=np.arange(-87.5,90,5.);lon=np.arange(2.5,360,5.)
         t=(time.year.to_numpy()-1979)+(time.month.to_numpy()-.5)/12
         m=time.month.to_numpy()
         # Month-dependent trend makes a mistaken equal-month MAP detectably wrong.

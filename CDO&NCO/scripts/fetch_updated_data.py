@@ -22,7 +22,7 @@ FUT = 'tas_Amon_ACCESS-CM2_ssp585_r1i1p1f1_gn_201501-210012.nc'
 ASSETS = [
     (HIST, 'https://nc.uni-bremen.de/index.php/s/jRtQpitqdTD5fEc/download',
      '3e106e8430f04cd2b260a7230b1e461ccebdda338d09e3f07e8497678c5c6f0f'),
-    (FUT, f'https://raw.githubusercontent.com/egalytska/Fresh_eyes/{COMMIT}/{FUT}',
+    (FUT, f'https://raw.githubusercontent.com/WCRP-CMIP/Online-seminar-on-CMIP-data-analysis-2026-by-FEoCMIP/{COMMIT}/{FUT}',
      '8f0d0cee4c370c0c30acc31ef6bf03a2592ee3dfd827a13e37716cd7484909b1'),
 ]
 HASH_PROVENANCE = {

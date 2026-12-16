@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 import json
+import numpy as np
 import xarray as xr
 from check_updated_inputs import validate
 
@@ -18,7 +19,8 @@ def run(hist,future,out,end_year):
         anomaly=anomaly.drop_vars('month')
         days=anomaly.time.dt.days_in_month.astype('float64')
         mean_map=anomaly.weighted(days).mean('time')
-        arctic=anomaly.sel(lat=slice(65,90)).mean('lon').mean('lat')
+        region = anomaly.sel(lat=slice(65,90))
+        arctic = region.weighted(np.cos(np.deg2rad(region.lat))).mean(('lat','lon'))
         annual=arctic.groupby('time.year').mean('time')
         for name,field in [('climatology',climatology),('anomaly',anomaly),('map_mean',mean_map),('arctic_monthly',arctic),('arctic_annual',annual)]:
             field.name='tas_anom' if name!='climatology' else 'tas'

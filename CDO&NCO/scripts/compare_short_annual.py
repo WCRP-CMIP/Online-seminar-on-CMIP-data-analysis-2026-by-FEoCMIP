@@ -49,7 +49,7 @@ def compare(run):
     for label, filename, variable in PLOT_INPUTS:
         print(f"  {label}: {filename} -> {variable}")
     print("  1979-2024: 46 annual Arctic anomalies (degC); reference 1981-2010.")
-    print("  Arctic 65-90 N; equal grid-point and monthly weights.")
+    print("  Arctic 65-90 N; area-weighted spatial means and equal monthly weights.")
     print("Python reference: independent calculation, not saved ESMValTool output.")
     print("Additional checks: python/climatology.nc, cdo/annual_temperature.nc,")
     print("  nco/annual_temperature.nc, cdo/reference.nc, nco/reference.nc.")
@@ -60,7 +60,8 @@ def compare(run):
     }
     reference = arrays["Python reference"]
     with xr.open_dataset(run / "python/climatology.nc") as ds:
-        baseline = float(ds.tas.sel(lat=slice(65, 90)).mean())
+        region = ds.tas.sel(lat=slice(65, 90))
+        baseline = float(region.weighted(np.cos(np.deg2rad(region.lat))).mean(('lat','lon')).mean('month'))
     report = {
         "scope": "Annual Arctic anomalies only; no claim of monthly-field/map equivalence from this short route",
         "input": info,
@@ -77,7 +78,7 @@ def compare(run):
         "conditions": {
             "complete_months_and_finite_grid": True,
             "equal_month_annual_weights": True,
-            "equal_grid_weights_65_to_90N": True,
+            "area_weights_65_to_90N": True,
             "baseline": "1981-2010",
         },
         "comparisons": {},
@@ -137,7 +138,7 @@ def compare(run):
         axes[1, column].set(xlabel="Year", yticks=[])
     fig.colorbar(stripe, ax=axes[1, :], label="Annual anomaly (°C)", shrink=.8)
     label = "SYNTHETIC SOFTWARE TEST" if info["synthetic"] else "ACCESS-CM2 historical + SSP5-8.5"
-    fig.suptitle(f"{label}\nArctic 65–90°N · equal grid/month weights · reference 1981–2010")
+    fig.suptitle(f"{label}\nArctic 65–90°N · area-weighted spatial means and equal monthly weights · reference 1981–2010")
     fig.savefig(run / "short_comparison.png", dpi=150)
     plt.close(fig)
     return report
